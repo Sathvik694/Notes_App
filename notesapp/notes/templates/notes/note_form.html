@@ -1,0 +1,130 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-container">
+        <form method="post" class="note-form" id="noteForm">
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div class="form-group">
+                {{ form.title }}
+                {% if form.title.errors %}
+                <div class="field-error">{{ form.title.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Rich Text Editor -->
+            <div class="form-group">
+                <label class="form-label">Content</label>
+                <!-- Quill editor container -->
+                <div id="quill-editor" class="quill-editor-wrap">
+                    {% if form.instance.content %}
+                    {{ form.instance.content|safe }}
+                    {% endif %}
+                </div>
+                <!-- Hidden textarea that receives Quill HTML output -->
+                {{ form.content }}
+                {% if form.content.errors %}
+                <div class="field-error">{{ form.content.errors }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Row: Category + Tags -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-folder"></i> Category</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                    <div class="field-error">{{ form.category.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-tags"></i> Tags</label>
+                    {{ form.tag_input }}
+                    <small class="form-hint">Separate multiple tags with commas</small>
+                </div>
+            </div>
+
+            <!-- Row: Reminder + Pin -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-bell"></i> Reminder</label>
+                    {{ form.reminder }}
+                </div>
+                <div class="form-group pin-group">
+                    <label class="toggle-label">
+                        {{ form.is_pinned }}
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-text"><i class="fas fa-thumbtack"></i> Pin this note</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="form-actions">
+                <a href="{% url 'dashboard' %}" class="btn btn-ghost">
+                    <i class="fas fa-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> {{ action }} Note
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Quick tip sidebar -->
+    <div class="editor-tips">
+        <h4 class="tips-title"><i class="fas fa-lightbulb"></i> Editor Tips</h4>
+        <ul class="tips-list">
+            <li><strong>Bold:</strong> Ctrl+B</li>
+            <li><strong>Italic:</strong> Ctrl+I</li>
+            <li><strong>Underline:</strong> Ctrl+U</li>
+            <li><strong>Heading:</strong> Use the H1/H2 buttons</li>
+            <li><strong>Lists:</strong> Bullet or numbered</li>
+            <li><strong>Code:</strong> Inline or block</li>
+        </ul>
+
+        {% if note %}
+        <div class="note-meta-info">
+            <h4 class="tips-title" style="margin-top:1.5rem"><i class="fas fa-info-circle"></i> Note Info</h4>
+            <div class="meta-row"><span>Created</span><span>{{ note.created_at|date:"M d, Y" }}</span></div>
+            <div class="meta-row"><span>Updated</span><span>{{ note.updated_at|date:"M d, Y" }}</span></div>
+            {% if note.category %}<div class="meta-row"><span>Category</span><span>{{ note.category.name }}</span></div>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Initialize Quill rich text editor
+const quill = new Quill('#quill-editor', {
+    theme: 'snow',
+    placeholder: 'Write your note here… Use the toolbar for formatting.',
+    modules: {
+        toolbar: [
+            [{ 'header': [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'color': [] }, { 'background': [] }],
+            ['blockquote', 'code-block'],
+            [{ 'list': 'ordered' }, { 'list': 'bullet' }, { 'list': 'check' }],
+            ['link'],
+            ['clean']
+        ]
+    }
+});
+
+// Sync Quill HTML to hidden textarea on form submit
+const form = document.getElementById('noteForm');
+const hiddenContent = document.getElementById('note-content');
+
+form.addEventListener('submit', function () {
+    hiddenContent.value = quill.root.innerHTML;
+});
+</script>
+{% endblock %}

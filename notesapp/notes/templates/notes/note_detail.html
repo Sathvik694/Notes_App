@@ -1,0 +1,82 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{{ note.title }}{% endblock %}
+{% block page_title %}{{ note.title }}{% endblock %}
+
+{% block content %}
+<div class="note-detail-page">
+
+    <!-- Action Bar -->
+    <div class="detail-actions">
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <div class="detail-action-group">
+            <form method="post" action="{% url 'note_toggle_pin' note.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost {% if note.is_pinned %}btn-active{% endif %}">
+                    <i class="fas fa-thumbtack"></i>
+                    {% if note.is_pinned %}Unpin{% else %}Pin{% endif %}
+                </button>
+            </form>
+            <a href="{% url 'note_edit' note.pk %}" class="btn btn-primary">
+                <i class="fas fa-pen"></i> Edit
+            </a>
+            <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Delete
+            </a>
+        </div>
+    </div>
+
+    <!-- Note Content Card -->
+    <div class="detail-card">
+
+        <!-- Meta Header -->
+        <div class="detail-meta">
+            {% if note.category %}
+            <span class="category-badge large" style="background:{{ note.category.color }}20; color:{{ note.category.color }}; border-color:{{ note.category.color }}40">
+                <i class="fas fa-folder"></i> {{ note.category.name }}
+            </span>
+            {% endif %}
+            {% if note.is_pinned %}
+            <span class="meta-badge"><i class="fas fa-thumbtack"></i> Pinned</span>
+            {% endif %}
+            {% if note.reminder %}
+            <span class="meta-badge {% if note.reminder_overdue %}overdue{% endif %}">
+                <i class="fas fa-bell"></i> {{ note.reminder|date:"M d, Y H:i" }}
+            </span>
+            {% endif %}
+        </div>
+
+        <!-- Title -->
+        <h1 class="detail-title">{{ note.title }}</h1>
+
+        <!-- Timestamps -->
+        <div class="detail-timestamps">
+            <span><i class="fas fa-plus-circle"></i> Created {{ note.created_at|date:"F j, Y \a\t g:i A" }}</span>
+            <span><i class="fas fa-edit"></i> Updated {{ note.updated_at|date:"F j, Y \a\t g:i A" }}</span>
+        </div>
+
+        <hr class="detail-divider">
+
+        <!-- Rich Content -->
+        <div class="detail-content ql-editor">
+            {% if note.content %}
+            {{ note.content|safe }}
+            {% else %}
+            <p class="empty-content"><em>This note has no content yet.</em></p>
+            {% endif %}
+        </div>
+
+        <!-- Tags -->
+        {% if note.tags.all %}
+        <div class="detail-tags">
+            <i class="fas fa-tags"></i>
+            {% for tag in note.tags.all %}
+            <a href="{% url 'dashboard' %}?tag={{ tag.name }}" class="tag-pill">#{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

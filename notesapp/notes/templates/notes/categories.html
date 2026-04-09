@@ -1,0 +1,54 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Categories{% endblock %}
+{% block page_title %}Categories{% endblock %}
+
+{% block content %}
+<div class="categories-page">
+
+    <div class="page-header-bar">
+        <p class="page-subtitle">Organize your notes into meaningful groups</p>
+        <a href="{% url 'category_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Category
+        </a>
+    </div>
+
+    {% if categories %}
+    <div class="categories-grid">
+        {% for cat in categories %}
+        <div class="category-card" style="--cat-color: {{ cat.color }}">
+            <div class="category-card-top">
+                <div class="category-icon-wrap" style="background: {{ cat.color }}25; border-color: {{ cat.color }}50">
+                    <i class="fas fa-folder" style="color: {{ cat.color }}"></i>
+                </div>
+                <div class="category-info">
+                    <h3 class="category-name">{{ cat.name }}</h3>
+                    <span class="category-count">{{ cat.note_count }} note{{ cat.note_count|pluralize }}</span>
+                </div>
+            </div>
+            <div class="category-actions">
+                <a href="{% url 'dashboard' %}?category={{ cat.id }}" class="btn btn-ghost btn-sm">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                <a href="{% url 'category_edit' cat.pk %}" class="btn btn-ghost btn-sm">
+                    <i class="fas fa-pen"></i> Edit
+                </a>
+                <a href="{% url 'category_delete' cat.pk %}" class="btn btn-ghost btn-sm danger-text">
+                    <i class="fas fa-trash"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+        <h3 class="empty-title">No categories yet</h3>
+        <p class="empty-text">Create categories to organize your notes by topic or project.</p>
+        <a href="{% url 'category_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create First Category
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

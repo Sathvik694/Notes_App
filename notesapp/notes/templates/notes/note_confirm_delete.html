@@ -1,0 +1,35 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Delete Note{% endblock %}
+{% block page_title %}Delete Note{% endblock %}
+
+{% block content %}
+<div class="confirm-page">
+    <div class="confirm-card danger-card">
+        <div class="confirm-icon">
+            <i class="fas fa-trash-alt"></i>
+        </div>
+        <h2 class="confirm-title">Delete this note?</h2>
+        <p class="confirm-message">
+            You are about to permanently delete <strong>"{{ note.title }}"</strong>.
+            This action cannot be undone.
+        </p>
+
+        <div class="note-preview-mini">
+            <p>{{ note.short_content }}</p>
+        </div>
+
+        <div class="confirm-actions">
+            <a href="{% url 'dashboard' %}" class="btn btn-ghost">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+            <form method="post" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Yes, Delete It
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

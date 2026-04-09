@@ -1,0 +1,113 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}
+    {% if query %}Search: "{{ query }}"
+    {% elif show_archived %}Archived Notes
+    {% else %}My Notes{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats Bar -->
+{% if not query and not show_archived %}
+<div class="stats-bar">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="fas fa-sticky-note"></i></div>
+        <div class="stat-info">
+            <span class="stat-number">{{ total_notes }}</span>
+            <span class="stat-label">Total Notes</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon pin"><i class="fas fa-thumbtack"></i></div>
+        <div class="stat-info">
+            <span class="stat-number">{{ pinned_count }}</span>
+            <span class="stat-label">Pinned</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon today"><i class="fas fa-calendar-day"></i></div>
+        <div class="stat-info">
+            <span class="stat-number">{{ today_count }}</span>
+            <span class="stat-label">Today</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Filter pills -->
+{% if all_tags %}
+<div class="filter-pills">
+    <span class="filter-label"><i class="fas fa-tag"></i></span>
+    <a href="{% url 'dashboard' %}{% if selected_category %}?category={{ selected_category }}{% endif %}"
+       class="pill {% if not selected_tag %}active{% endif %}">All</a>
+    {% for tag in all_tags %}
+    <a href="?tag={{ tag.name }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
+       class="pill {% if selected_tag == tag.name %}active{% endif %}">#{{ tag.name }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── Pinned Notes ── -->
+{% if pinned_notes %}
+<section class="notes-section">
+    <div class="section-header">
+        <h2 class="section-title"><i class="fas fa-thumbtack"></i> Pinned</h2>
+    </div>
+    <div class="notes-grid">
+        {% for note in pinned_notes %}
+        {% include "notes/partials/note_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Regular Notes ── -->
+{% if regular_notes %}
+<section class="notes-section">
+    {% if pinned_notes %}
+    <div class="section-header">
+        <h2 class="section-title"><i class="fas fa-clock"></i> Recent</h2>
+    </div>
+    {% endif %}
+    <div class="notes-grid">
+        {% for note in regular_notes %}
+        {% include "notes/partials/note_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Empty State ── -->
+{% if not pinned_notes and not regular_notes %}
+<div class="empty-state">
+    <div class="empty-icon">
+        {% if query %}<i class="fas fa-search"></i>
+        {% elif show_archived %}<i class="fas fa-archive"></i>
+        {% else %}<i class="fas fa-feather-alt"></i>{% endif %}
+    </div>
+    <h3 class="empty-title">
+        {% if query %}No results for "{{ query }}"
+        {% elif show_archived %}Nothing archived yet
+        {% else %}Start your first note{% endif %}
+    </h3>
+    <p class="empty-text">
+        {% if query %}Try different keywords or clear the search.
+        {% elif show_archived %}Archived notes appear here.
+        {% else %}Capture your thoughts, ideas, and everything in between.{% endif %}
+    </p>
+    {% if not query and not show_archived %}
+    <a href="{% url 'note_create' %}" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus"></i> Create Your First Note
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- FAB: floating action button on mobile -->
+<a href="{% url 'note_create' %}" class="fab" title="New Note">
+    <i class="fas fa-plus"></i>
+</a>
+
+{% endblock %}

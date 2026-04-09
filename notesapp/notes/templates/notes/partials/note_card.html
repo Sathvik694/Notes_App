@@ -1,0 +1,74 @@
+<!-- Note Card Component -->
+<article class="note-card {% if note.is_pinned %}pinned{% endif %}" data-id="{{ note.id }}">
+
+    <!-- Card Header -->
+    <div class="card-header">
+        {% if note.category %}
+        <span class="category-badge" style="background:{{ note.category.color }}20; color:{{ note.category.color }}; border-color:{{ note.category.color }}40">
+            {{ note.category.name }}
+        </span>
+        {% endif %}
+        {% if note.is_pinned %}
+        <span class="pin-badge"><i class="fas fa-thumbtack"></i></span>
+        {% endif %}
+        {% if note.reminder %}
+        <span class="reminder-badge {% if note.reminder_overdue %}overdue{% endif %}" title="Reminder: {{ note.reminder|date:'M d, Y H:i' }}">
+            <i class="fas fa-bell"></i>
+        </span>
+        {% endif %}
+    </div>
+
+    <!-- Card Body -->
+    <a href="{% url 'note_detail' note.pk %}" class="card-body-link">
+        <h3 class="card-title">{{ note.title }}</h3>
+        <p class="card-excerpt">{{ note.short_content }}</p>
+    </a>
+
+    <!-- Tags -->
+    {% if note.tags.all %}
+    <div class="card-tags">
+        {% for tag in note.tags.all|slice:":3" %}
+        <a href="{% url 'dashboard' %}?tag={{ tag.name }}" class="tag-pill">#{{ tag.name }}</a>
+        {% endfor %}
+        {% if note.tags.count > 3 %}
+        <span class="tag-more">+{{ note.tags.count|add:"-3" }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Card Footer -->
+    <div class="card-footer">
+        <span class="card-date" title="Updated: {{ note.updated_at }}">
+            <i class="far fa-clock"></i>
+            {{ note.updated_at|timesince }} ago
+        </span>
+
+        <div class="card-actions">
+            <!-- Pin toggle -->
+            <form method="post" action="{% url 'note_toggle_pin' note.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="action-btn {% if note.is_pinned %}active{% endif %}" title="{% if note.is_pinned %}Unpin{% else %}Pin{% endif %}">
+                    <i class="fas fa-thumbtack"></i>
+                </button>
+            </form>
+
+            <!-- Edit -->
+            <a href="{% url 'note_edit' note.pk %}" class="action-btn" title="Edit">
+                <i class="fas fa-pen"></i>
+            </a>
+
+            <!-- Archive -->
+            <form method="post" action="{% url 'note_toggle_archive' note.pk %}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="action-btn" title="{% if note.is_archived %}Restore{% else %}Archive{% endif %}">
+                    <i class="fas {% if note.is_archived %}fa-box-open{% else %}fa-archive{% endif %}"></i>
+                </button>
+            </form>
+
+            <!-- Delete -->
+            <a href="{% url 'note_delete' note.pk %}" class="action-btn danger" title="Delete">
+                <i class="fas fa-trash"></i>
+            </a>
+        </div>
+    </div>
+</article>

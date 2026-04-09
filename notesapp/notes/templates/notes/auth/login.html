@@ -1,0 +1,70 @@
+{% extends "notes/base.html" %}
+
+{% block auth_content %}
+<div class="auth-page">
+    <!-- Left: Branding panel -->
+    <div class="auth-brand">
+        <div class="auth-brand-inner">
+            <div class="auth-logo">
+                <div class="logo-icon large"><i class="fas fa-bolt"></i></div>
+                <span class="logo-text large">NoteVault</span>
+            </div>
+            <h2 class="auth-tagline">Your thoughts,<br>organized beautifully.</h2>
+            <p class="auth-desc">Capture ideas, organize with categories, search instantly, and access from anywhere.</p>
+
+            <div class="auth-features">
+                <div class="auth-feature"><i class="fas fa-lock"></i> Private & Secure</div>
+                <div class="auth-feature"><i class="fas fa-bolt"></i> Lightning Fast</div>
+                <div class="auth-feature"><i class="fas fa-tags"></i> Smart Organization</div>
+            </div>
+        </div>
+        <!-- Decorative blobs -->
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- Right: Login form -->
+    <div class="auth-form-panel">
+        <div class="auth-form-wrap">
+            <h1 class="auth-form-title">Welcome back</h1>
+            <p class="auth-form-subtitle">Sign in to your NoteVault account</p>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-info-circle"></i> {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<div class="field-error">{{ form.username.errors }}</div>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<div class="field-error">{{ form.password.errors }}</div>{% endif %}
+                    {% if form.non_field_errors %}
+                    <div class="field-error">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="{% url 'signup' %}">Create one free</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
